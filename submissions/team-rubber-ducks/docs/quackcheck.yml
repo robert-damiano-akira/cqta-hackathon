@@ -1,0 +1,33 @@
+# Sample GitHub Action for the Quackcheck PR stage.
+# Illustrative artifact for the pitch - copy to .github/workflows/ in a target repo.
+# The action would call the Quackcheck quorum service; no secrets are shipped here.
+name: Quackcheck
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  polish-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run Quackcheck quorum
+        uses: acme-org/quackcheck-action@v1
+        with:
+          # The quorum service runs the multi-vendor panel and returns
+          # polished tests for the scaffolds attached to this change.
+          mode: polish
+          scaffolds: "**/*.todo.test.ts"
+          min-consensus: "60"
+        env:
+          QUACKCHECK_TOKEN: ${{ secrets.QUACKCHECK_TOKEN }}
+
+      - name: Comment results on PR
+        if: always()
+        run: echo "Quackcheck posted the polished suite and consensus summary to the PR."
